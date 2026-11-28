@@ -53,6 +53,13 @@ jobs:
           done
 
       # 2. Database migrations (run inside the VNet by the migration job)
+      - name: Sign in to Azure again (GitHub's sign-in token only lasts ~5 minutes)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
       - name: Build and push migration image
         id: image
         run: |
@@ -83,6 +90,13 @@ jobs:
           echo "Timed out waiting for migrations"; exit 1
 
       # 3. Backend (only after migrations succeed)
+      - name: Sign in to Azure again (GitHub's sign-in token only lasts ~5 minutes)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
       - name: Install production packages
         run: npm ci --omit=dev
         working-directory: backend
