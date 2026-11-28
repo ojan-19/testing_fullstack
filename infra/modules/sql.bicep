@@ -22,7 +22,8 @@ var databaseName = 'leave'
 
 module server 'br/public:avm/res/sql/server:0.23.2' = {
   params: {
-    name: 'sql-leave-${environmentName}-${suffix}'
+    // Region is part of the unique suffix: a server name stays reserved in its old region after a failed create
+    name: 'sql-leave-${environmentName}-${take(uniqueString(suffix, location), 6)}'
     location: location
     enableTelemetry: false
     minimalTlsVersion: '1.2'
