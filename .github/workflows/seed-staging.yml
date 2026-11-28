@@ -1,0 +1,46 @@
+name: Seed staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install packages
+        run: npm ci
+        working-directory: backend
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Open SQL firewall for this run
+        run: |
+          ip=$(curl -s https://api.ipify.org)
+          az sql server firewall-rule create -g rg-learn -s sql-te \
+            -n gh-${{ github.run_id }} --start-ip-address $ip --end-ip-address $ip
+
+      - name: Seed
+        run: npm run seed
+        working-directory: backend
+        env:
+          DB_SERVER: sql-te.database.windows.net
+          DB_NAME: sql-test
+          APP_ENV: staging
+
+      - name: Close SQL firewall
+        if: always()
+        run: az sql server firewall-rule delete -g rg-learn -s sql-te -n gh-${{ github.run_id }}
