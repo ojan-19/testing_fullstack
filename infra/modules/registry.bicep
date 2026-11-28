@@ -11,6 +11,7 @@ module registry 'br/public:avm/res/container-registry/registry:0.13.3' = {
     acrSku: 'Basic' // private endpoints need Premium (~10x the cost); access is identity-only instead
     acrAdminUserEnabled: false // no shared username/password; pushes and pulls use Entra identities
     publicNetworkAccess: 'Enabled'
+    networkRuleSetDefaultAction: 'Allow' // network rules are Premium-only; Basic rejects them
   }
 }
 

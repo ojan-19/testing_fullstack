@@ -1,5 +1,10 @@
 // SQL server (Entra-only, no public access), the database, and its private endpoint.
+@description('Region for the SQL server itself (may differ from the network)')
 param location string
+
+@description('Region of the VNet; the private endpoint must live here')
+param networkLocation string
+
 param environmentName string
 param suffix string
 
@@ -49,6 +54,7 @@ module server 'br/public:avm/res/sql/server:0.23.2' = {
     ]
     privateEndpoints: [
       {
+        location: networkLocation
         subnetResourceId: privateEndpointSubnetId
         privateDnsZoneGroup: {
           privateDnsZoneGroupConfigs: [

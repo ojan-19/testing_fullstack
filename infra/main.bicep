@@ -1,6 +1,10 @@
 // Everything for one environment. Deployed by the pipeline into the resource group made by bootstrap.
 param location string = resourceGroup().location
 param environmentName string
+
+@description('SQL region. Some subscriptions cannot create SQL in every region (e.g. Australia Southeast)')
+param sqlLocation string = location
+
 param sqlAdminGroupName string
 param sqlAdminGroupId string
 
@@ -23,7 +27,8 @@ module monitoring 'modules/monitoring.bicep' = {
 
 module sql 'modules/sql.bicep' = {
   params: {
-    location: location
+    location: sqlLocation
+    networkLocation: location
     environmentName: environmentName
     suffix: suffix
     sqlAdminGroupName: sqlAdminGroupName
