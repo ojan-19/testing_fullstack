@@ -1,0 +1,15 @@
+# Image for the migration job (runs inside the VNet, so it can reach the private database).
+FROM node:24-alpine
+
+WORKDIR /app
+
+# Full install: kysely-ctl (the migration runner) is a dev dependency
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+# Don't run as root
+USER node
+
+CMD ["sh", "-c", "node scripts/grant-app-user.js && npm run migrate"]
